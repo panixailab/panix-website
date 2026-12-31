@@ -215,7 +215,7 @@ for (const a of actors) {
   const tierRow = p.primary?.tiers ? `<details class="tiers"><summary>Lower prices on paid Apify plans</summary><table>${p.primary.tiers.map(([t, v]) => `<tr><td>${t[0] + t.slice(1).toLowerCase()}</td><td class="num">${fmtUsd(v)}</td></tr>`).join('')}</table></details>` : '';
 
   const html = `${head({
-    title: `${a.title} | ${BRAND}`, desc: a.desc, url: `${BASE}/tools/${a.slug}.html`, tool: a.slug,
+    title: `${a.title} | ${BRAND}`, desc: a.desc, url: `${BASE}/tools/${a.slug}`, tool: a.slug,
     jsonld: { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.title, description: a.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: a.url, publisher: { '@type': 'Organization', name: BRAND, url: BASE }, offers: p.primary ? { '@type': 'Offer', price: p.primary.price, priceCurrency: 'USD' } : undefined }
   })}
 <div class="wrap">
@@ -255,7 +255,7 @@ ${foot}`;
 }
 
 function card(a) {
-  return `<a class="card" href="/tools/${a.slug}.html" data-cat="${a.catKey}" data-q="${esc((a.title + ' ' + a.desc + ' ' + a.cat).toLowerCase())}">
+  return `<a class="card" href="/tools/${a.slug}" data-cat="${a.catKey}" data-q="${esc((a.title + ' ' + a.desc + ' ' + a.cat).toLowerCase())}">
   <div class="card-top">${avatar(a, 40)}<span class="card-cat">${a.video ? '<span class="badge">Video</span>' : ''}${esc(a.cat)}</span></div>
   <h3>${esc(a.short)}</h3>
   <p>${esc(a.tagline || a.desc)}</p>
@@ -322,7 +322,7 @@ const vidPanel = (a, i) => `<div class="vid-pane${i ? '' : ' on'}" data-vid="${a
     <span class="eyebrow">See it in action</span><h2>${esc(a.short)}</h2>
     <p class="muted">${a.tagline ? esc(a.tagline) + '. ' : ''}${VIDEO_META[a.slug].len} from input to clean rows and what you can build with them, using real data from a real run.</p>
     <ul class="ticks">${VIDEO_META[a.slug].points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <div class="cta cta-left"><a class="btn" href="/tools/${a.slug}.html">Open the tool</a><a class="btn btn-ghost" href="${a.url}" target="_blank" rel="noopener">Run on Apify ${ICON.ext}</a></div>
+    <div class="cta cta-left"><a class="btn" href="/tools/${a.slug}">Open the tool</a><a class="btn btn-ghost" href="${a.url}" target="_blank" rel="noopener">Run on Apify ${ICON.ext}</a></div>
   </div>`;
 const videosHtml = () => !vids.length ? '' : `<section class="sec-lg" id="videos"><div class="wrap">
   ${vids.length > 1 ? `<div class="vid-tabs" role="tablist" aria-label="Demo videos">${vids.map((a, i) => `<button class="seg-b${i ? '' : ' on'}" role="tab" aria-selected="${!i}" data-v="${a.slug}">${avatar(a, 18)}${esc(VIDEO_META[a.slug].label || tabLabel(a))}</button>`).join('')}</div>` : ''}
@@ -344,7 +344,7 @@ const CONNECT = [
 ];
 const PG_FIRST = ['booking-scraper', 'google-news-scraper', 'linkedin-jobs-scraper', 'amazon-product-scraper', 'facebook-ads-library-scraper', 'youtube-transcript-scraper', 'flashscore-scraper', 'espn-sports-scraper', 'telegram-scraper', 'tiktok-scraper', 'ats-jobs-scraper'];
 const pgRank = a => { const i = PG_FIRST.indexOf(a.slug); return i < 0 ? 100 + actors.indexOf(a) : i; };
-const pgItems = actors.filter(a => DEMOS[a.slug]).sort((x, y) => pgRank(x) - pgRank(y)).map(a => ({ slug: a.slug, label: tabLabel(a), name: a.short, icon: a.icon, page: `/tools/${a.slug}.html`, price: a.price.line, ...DEMOS[a.slug] }));
+const pgItems = actors.filter(a => DEMOS[a.slug]).sort((x, y) => pgRank(x) - pgRank(y)).map(a => ({ slug: a.slug, label: tabLabel(a), name: a.short, icon: a.icon, page: `/tools/${a.slug}`, price: a.price.line, ...DEMOS[a.slug] }));
 const jsonHtml = obj => esc(JSON.stringify(obj, null, 2)).split('\n').map(line => `<span class="ln">${line
   .replace(/^(\s*)(&quot;[^&]*?&quot;)(:)/, '$1<span class="k">$2</span>$3')
   .replace(/(:\s|^\s+)(&quot;.*?&quot;)(,?)$/, '$1<span class="s">$2</span>$3')
@@ -451,7 +451,7 @@ fs.writeFileSync(path.join(ROOT, '404.html'), `${head({ title: `Page not found |
 
 // sitemap + robots
 const today = new Date().toISOString().slice(0, 10);
-const urls = [BASE + '/', ...actors.map(a => `${BASE}/tools/${a.slug}.html`)];
+const urls = [BASE + '/', ...actors.map(a => `${BASE}/tools/${a.slug}`)];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`built ${actors.length} tools, ${totalRuns} runs, ${successPct}% ok, from ${fmtUsd(minPer1k)}/1k`);
