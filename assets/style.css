@@ -362,3 +362,52 @@ body[data-tool="hotel-reviews-monitor"] { --acc: #b8860b; --acc-soft: rgba(184, 
 [data-theme="dark"] body[data-tool="hotel-reviews-monitor"] { --acc: #f5b301; --acc-soft: rgba(245, 179, 1, .1); }
 body[data-tool="hotel-reviews-monitor"] .pg-json .s { color: #8a6508; }
 [data-theme="dark"] body[data-tool="hotel-reviews-monitor"] .pg-json .s { color: #fcd34d; }
+/* custom Actors: hero note, band, tool-page box, contact form */
+.hero-note { margin: 18px 0 0; }
+.hero-note a { color: var(--fg); }
+.band { margin-top: 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 28px 32px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); }
+.band h3 { font-size: 18px; margin-bottom: 6px; }
+.band p { margin: 0; max-width: 640px; font-size: 14px; }
+.band .eyebrow { margin-bottom: 8px; }
+.side-custom { margin-top: 16px; }
+.side-custom h3 { font-size: 15px; }
+.side-custom p { margin: 6px 0 4px; }
+.anchor { display: block; position: relative; top: -80px; visibility: hidden; }
+.split-contact { align-items: start; grid-template-columns: 5fr 7fr; }
+.contact-text h2 { margin-bottom: 12px; }
+.contact-mail { margin-top: 24px; }
+.cform { padding: 24px; box-shadow: var(--shadow); }
+.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.f-full { grid-column: 1 / -1; }
+.f > span { font-size: 13px; font-weight: 500; color: var(--fg-2); }
+.f > span em { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.f input, .f select, .f textarea { width: 100%; font: inherit; font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 12px; transition: border-color .15s, box-shadow .15s; }
+.f input, .f select { height: 42px; }
+.f textarea { padding: 10px 12px; resize: vertical; min-height: 84px; line-height: 1.5; }
+.f select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.f input::placeholder, .f textarea::placeholder { color: var(--muted); opacity: .8; }
+.f input:hover, .f select:hover, .f textarea:hover { border-color: var(--line-2); }
+.f input:focus, .f select:focus, .f textarea:focus { outline: 0; border-color: var(--line-2); box-shadow: 0 0 0 3px var(--acc-soft); }
+.f.bad input, .f.bad textarea { border-color: #dc2626; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cf-turnstile { margin-top: 16px; }
+.f-foot { display: flex; align-items: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+.f-foot .btn[disabled] { opacity: .6; cursor: wait; }
+.f-msg { margin: 0; color: var(--muted); }
+.f-msg.ok { color: var(--fg); }
+.f-msg.err { color: #dc2626; }
+[data-theme="dark"] .f-msg.err, [data-theme="dark"] .f.bad input, [data-theme="dark"] .f.bad textarea { color: #f87171; border-color: #f87171; }
+[data-theme="dark"] .f.bad input, [data-theme="dark"] .f.bad textarea { color: var(--fg); }
+.cform.sent .f-grid, .cform.sent .cf-turnstile, .cform.sent .f-foot .btn { display: none; }
+.cform.sent .f-foot { margin-top: 0; }
+.cform.sent .f-msg { font-size: 15px; }
+@media (max-width: 960px) { .split-contact { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .band { flex-direction: column; align-items: flex-start; padding: 24px; }
+  .f-grid { grid-template-columns: 1fr; }
+  .cform { padding: 20px; }
+  .nav-store { display: none; }
+}

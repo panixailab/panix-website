@@ -219,4 +219,31 @@
     timer = setInterval(tick, 4500);
     update();
   });
-})();
+  // Custom Actor request form -> /api/contact (Pages Function), emails admin@panixailab.com
+  var cf = document.getElementById('cform');
+  if (cf) {
+    var msg = cf.querySelector('.f-msg'), btn = cf.querySelector('button[type="submit"]');
+    var say = function (t, cls) { msg.textContent = t; msg.className = 'f-msg small' + (cls ? ' ' + cls : ''); };
+    cf.addEventListener('input', function (e) { var f = e.target.closest('.f'); if (f) f.classList.remove('bad'); });
+    cf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = null;
+      cf.querySelectorAll('[required]').forEach(function (el) {
+        var ok = el.value.trim() && (el.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim()));
+        el.closest('.f').classList.toggle('bad', !ok);
+        if (!ok && !bad) bad = el;
+      });
+      if (bad) { say('Please fill in the highlighted fields.', 'err'); bad.focus(); return; }
+      var data = {};
+      new FormData(cf).forEach(function (v, k) { data[k] = v; });
+      btn.disabled = true; say('Sending...');
+      fetch(cf.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (r) {
+          if (r.ok) { cf.classList.add('sent'); say('Thank you. Your request was sent and we will reply by email.', 'ok'); cf.reset(); }
+          else { say(r.error || 'Your message could not be sent. Please email admin@panixailab.com.', 'err'); if (window.turnstile) try { turnstile.reset(); } catch (x) {} }
+        })
+        .catch(function () { say('Network error. Please try again or email admin@panixailab.com.', 'err'); })
+        .then(function () { btn.disabled = false; });
+    });
+  }})();

@@ -1,0 +1,13 @@
+{
+  // Private mailer used by the website's /api/contact Pages Function (service binding MAILER).
+  // Deploy: wrangler deploy --config workers/contact-mailer/wrangler.jsonc
+  "name": "panix-contact-mailer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    { "name": "MAIL", "destination_address": "admin@panixailab.com" }
+  ],
+  "observability": { "enabled": true }
+}

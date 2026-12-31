@@ -10,7 +10,9 @@ const SRC = process.env.ACTORS_DIR || 'd:/PANIX/actors';
 const BASE = 'https://www.panixailab.com';
 const BRAND = 'Panix AI Labs';
 const PROFILE = 'https://apify.com/panix';
-const EMAIL = 'saoud.pro@gmail.com';
+const EMAIL = 'admin@panixailab.com';
+// Public Turnstile site key for the contact form (not a secret). Empty = no widget.
+const TURNSTILE_SITEKEY = (() => { try { return fs.readFileSync(path.join(ROOT, 'data', 'turnstile-sitekey.txt'), 'utf8').trim(); } catch { return ''; } })();
 const V = Date.now().toString(36); // cache-busting for css/js
 
 const CATS = [
@@ -154,11 +156,12 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <header class="nav"><div class="wrap nav-in">
   <a class="brand" href="/" aria-label="${BRAND} home"><img src="/assets/img/logo-64.png" width="28" height="28" alt=""><span>${BRAND}</span></a>
   <nav class="links" aria-label="Main">
-    <a href="/#tools">Tools</a><a href="/#api">API</a><a href="/#faq">FAQ</a><a href="/#custom">Custom work</a>
+    <a href="/#tools">Tools</a><a href="/#api">API</a><a href="/#faq">FAQ</a><a href="/#contact">Custom Actors</a>
   </nav>
   <div class="nav-r">
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle dark mode"><span class="i-sun">${ICON.sun}</span><span class="i-moon">${ICON.moon}</span></button>
-    <a class="btn btn-sm" href="${PROFILE}" target="_blank" rel="noopener">Apify Store ${ICON.ext}</a>
+    <a class="btn btn-ghost btn-sm" href="/#contact">Contact us</a>
+    <a class="btn btn-sm nav-store" href="${PROFILE}" target="_blank" rel="noopener">Apify Store ${ICON.ext}</a>
   </div>
 </div></header>
 <main id="main">`;
@@ -167,7 +170,7 @@ const foot = `</main>
 <footer class="foot"><div class="wrap foot-in">
   <div class="foot-brand"><img src="/assets/img/logo-64.png" width="24" height="24" alt=""><span>${BRAND}</span></div>
   <p class="muted">Web data tools on Apify. Public pages only, pay per result.</p>
-  <nav class="foot-links" aria-label="Footer"><a href="${PROFILE}" target="_blank" rel="noopener">Apify profile</a><a href="mailto:${EMAIL}">${EMAIL}</a><a href="/sitemap.xml">Sitemap</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="${PROFILE}" target="_blank" rel="noopener">Apify profile</a><a href="/#contact">Custom Actors</a><a href="mailto:${EMAIL}">${EMAIL}</a><a href="/sitemap.xml">Sitemap</a></nav>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="/assets/app.js?v=${V}" defer></script>
@@ -247,7 +250,8 @@ for (const a of actors) {
         <div><dt>Login needed</dt><dd>No</dd></div>
         <div><dt>Free to try</dt><dd>With Apify's free monthly credit</dd></div>
       </dl>
-    </div></aside>
+    </div>
+    <div class="panel side-custom"><h3>Need something different?</h3><p class="muted small">Other fields, another website or a private version of this tool. We build custom Actors for your workflow.</p><a class="btn btn-ghost btn-block" href="/#contact">Request a custom Actor</a></div></aside>
   </div>
 </div>
 ${foot}`;
@@ -378,6 +382,7 @@ const faq = [
   ['Can I call these from my own code or AI agent?', `Yes. Every tool is an HTTP endpoint: send JSON input, get rows back as JSON, CSV or Excel. Each tool page has ready cURL, Python and JavaScript calls. The tools also work through Apify's MCP server for AI agents.`],
   ['Do I need a login or cookies?', `No. The tools read public pages only and never solve captchas.`],
   ['Can I get only new results every day?', `Many tools have an only-new mode. Schedule the run on Apify and you get only the items that weren't there last time, sent to Sheets, Slack, a webhook or email.`],
+  ['Can you build a tool for a website that is not listed?', `Yes. Send the website and the data you need through the <a href="#contact">custom Actor form</a>. We build the Actor for your fields and schedule, run it on Apify and keep it maintained.`],
   ['What if a website changes?', `The tools run against their live sources on a schedule. When a site changes, the tool is fixed and the change goes into its changelog on Apify.`]
 ];
 
@@ -392,6 +397,7 @@ const home = `${head({
   <h1>Public web data,<br>delivered as clean rows.</h1>
   <p class="lead">Scrapers and APIs for jobs, ad libraries, e-commerce, social video and news. Pay per result, no login, ready for your code or AI agent.</p>
   <div class="cta"><a class="btn" href="#tools">Browse tools</a><a class="btn btn-ghost" href="#api">Use the API</a></div>
+  <p class="hero-note muted small">Need data from a website that is not listed? <a href="#contact">Request a custom Actor</a></p>
   ${pgHtml}
   <dl class="stats">
     <div><dt>Tools</dt><dd>${actors.length}</dd></div>
@@ -412,7 +418,8 @@ ${videosHtml()}
     </div>
   </div>
   <div class="grid" id="grid">${actors.map(card).join('')}</div>
-  <p class="empty muted" id="empty" hidden>No tools match. <a href="#custom">Ask for a custom one.</a></p>
+  <p class="empty muted" id="empty" hidden>No tools match. <a href="#contact">Request a custom Actor</a> for your source.</p>
+  <div class="band"><div><span class="eyebrow">Custom Actors</span><h3>Need a source or field that is not covered?</h3><p class="muted">We build, run and maintain Apify Actors for your websites and data, delivered through the API, schedules, webhooks or Google Sheets.</p></div><a class="btn" href="#contact">Contact us</a></div>
 </div></section>
 
 <section class="sec-lg alt"><div class="wrap">
@@ -437,11 +444,30 @@ ${videosHtml()}
   <div class="faq">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
 </div></section>
 
-<section class="sec-lg" id="custom"><div class="wrap narrow center">
-  <h2>Need a source that isn't here?</h2>
-  <p class="muted">I build custom scrapers and daily data feeds. Send the site, a few example pages and where the data should go.</p>
-  <div class="cta"><a class="btn" href="mailto:${EMAIL}?subject=Custom%20scraper">Email me</a><a class="btn btn-ghost" href="${PROFILE}" target="_blank" rel="noopener">See all tools on Apify</a></div>
+<section class="sec-lg" id="contact"><span id="custom" class="anchor" aria-hidden="true"></span><div class="wrap split split-contact">
+  <div class="contact-text">
+    <span class="eyebrow">Custom Actors</span>
+    <h2>Request a custom Actor</h2>
+    <p class="muted">Tell us which website you need data from and what you want to get out of it. We build the Actor around your fields, filters and schedule, and keep it working when the website changes.</p>
+    <ul class="ticks"><li>Built for your sources, fields and output format</li><li>Runs on Apify with API access, schedules, webhooks and Google Sheets</li><li>Maintained when the source website changes</li><li>Public Store listing or a private Actor for your account</li></ul>
+    <p class="muted small contact-mail">Prefer email? Write to <a href="mailto:${EMAIL}?subject=Custom%20Actor%20request">${EMAIL}</a>.</p>
+  </div>
+  <form class="panel cform" id="cform" action="/api/contact" method="post" novalidate>
+    <div class="f-grid">
+      <label class="f"><span>Name</span><input name="name" type="text" required maxlength="100" autocomplete="name"></label>
+      <label class="f"><span>Email</span><input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      <label class="f f-full"><span>Website(s) to scrape</span><input name="sites" type="text" required maxlength="1000" placeholder="example.com/search, example.com/products"></label>
+      <label class="f f-full"><span>What data do you need?</span><textarea name="data" rows="3" required maxlength="3000" placeholder="Fields, filters, countries and rough volume"></textarea></label>
+      <label class="f"><span>How often</span><select name="frequency"><option value="One-time">One-time</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option><option value="Not sure yet">Not sure yet</option></select></label>
+      <label class="f"><span>Budget <em>optional</em></span><select name="budget"><option value="">Select</option><option value="Under $100">Under $100</option><option value="$100 - $500">$100 - $500</option><option value="$500 - $2,000">$500 - $2,000</option><option value="Over $2,000">Over $2,000</option><option value="Not sure yet">Not sure yet</option></select></label>
+      <label class="f f-full"><span>Message <em>optional</em></span><textarea name="message" rows="3" maxlength="5000" placeholder="Where the data should go, deadlines, anything else"></textarea></label>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website_url" type="text" tabindex="-1" autocomplete="off"></label></div>
+    ${TURNSTILE_SITEKEY ? `<div class="cf-turnstile" data-sitekey="${TURNSTILE_SITEKEY}" data-appearance="interaction-only" data-theme="auto" data-action="contact"></div>` : ''}
+    <div class="f-foot"><button class="btn" type="submit">Send request</button><p class="f-msg small" role="status" aria-live="polite"></p></div>
+  </form>
 </div></section>
+${TURNSTILE_SITEKEY ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 ${foot}`;
 fs.writeFileSync(path.join(ROOT, 'index.html'), home);
 
